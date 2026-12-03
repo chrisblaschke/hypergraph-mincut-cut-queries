@@ -17,10 +17,16 @@ C. Chekuri and C. Xu. Computing minimum cuts in hypergraphs. \emph{SODA} (2017).
 \bibitem{chakrabarty-liao}
 D. Chakrabarty and H. Liao. Query complexity of hypergraph connectivity and learnability using CUT oracles. \emph{ESA} (2026). \url{https://arxiv.org/abs/2607.01216}.
 
-\bibitem{report20}
-Report 20, \texttt{20-mincut-upper.md}. Internal manuscript referenced for audited prerequisites.
+\bibitem{mukhopadhyay-nanongkai}
+S. Mukhopadhyay and D. Nanongkai. Weighted min-cut: sequential, cut-query, and streaming algorithms. \emph{STOC} (2020). \url{https://arxiv.org/abs/1911.01651}.
 
-\bibitem{report50}
-Report 50, \texttt{50-mincut-higher-rank.md}. Internal manuscript referenced for audited prerequisites.
+\bibitem{kenneth-mordoch}
+Y. Kenneth-Mordoch. Deterministic cut-query algorithms for minimum cut. Preprint, October 2026. \url{https://arxiv.org/abs/2610.23461}.
+
+\bibitem{lee}
+T. Lee. Finding and certifying weighted minimum cuts with cut queries. Preprint, November 2026. \url{https://arxiv.org/abs/2611.03107}.
+
+\bibitem{chierichetti}
+F. Chierichetti, G. Giacchini, R. Kumar, A. Panconesi, M. Tani, and A. Tomkins. Sketching hypergraph cuts. Preprint, June 2026. \url{https://arxiv.org/abs/2606.13182}.
 
 \end{thebibliography}
