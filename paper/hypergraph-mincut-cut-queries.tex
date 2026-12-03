@@ -1,0 +1,295 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype}
+\usepackage{array,booktabs,longtable,calc}
+\usepackage[hidelinks,pdfusetitle]{hyperref}
+\emergencystretch=2em
+\allowdisplaybreaks[2]
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{sectionlemma}{Lemma}[section]
+\newtheorem*{namedlemma}{Lemma}
+\newtheorem*{corollary}{Corollary}
+\newtheorem*{searchtheorem}{Search theorem}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\newcommand{\longtablemaxwidth}{\linewidth}
+\title{Subquadratic hypergraph global minimum cut with CUT queries}
+\author{Chris Blaschke\\Ax0s}
+\date{Version 1.0.0}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We study the randomized CUT-query complexity of global minimum cut on weighted \(n\)-vertex hypergraphs with arbitrary nonnegative real hyperedge weights, no weight floor, no bound on the number of hyperedges, and unrestricted offline computation. Blikstad, van den Brand, Mukhopadhyay, and Nanongkai (STOC 2021,~\cite{blikstad} \texttt{arXiv:2102.05548}, §6, p.~21) asked whether an \(n ^{1 + \Omega ( 1 )}\) lower bound or an \(n ^{2 - \Omega ( 1 )}\) upper bound exists for computing hypergraph min-cut in the CUT query model. While the exact unrestricted-rank question remains open, we break the quadratic barrier in two directions:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Exact global minimum cut at polynomial rank (Theorem 1):} For supplied rank bound \(2 \le r \le n\), a randomized algorithm returns an exact global minimum shore and its queried CUT value with probability at least \(2 / 3\) in \(n r ^{O ( 1 )} \log ^{O ( 1 )} ( 2 n )\) CUT queries (explicitly \(O ( n ( r ^{36} \log ( 2 r ) L ^{12} + r ^{32} L ^{13} ) )\) with \(L = \left\lceil \log _{2} ( 2 n ) \right\rceil\), subquadratic for every \(r \le n ^{c}\) with \(c < 1 / 36\), and \(c < 1 / 31\) with \(K _{0} = 8 r U\) and an \(O ( k ^{3} \log ^{2} k )\) submodular minimizer). The hidden constants are large (on the order of \(10 ^{60}\)), so the bound is asymptotic.
+\item
+  \textbf{Unrestricted-rank \(( 1 + \epsilon )\)-approximation (Theorem 2):} For arbitrary rank (edges up to size \(n\)) and every \(0 < \epsilon \le 1\), a randomized algorithm returns a nonempty proper shore of cost at most \(( 1 + \epsilon ) \lambda\) together with its exact queried CUT value with probability at least \(2 / 3\) in \(2 ^{O ( 1 / \epsilon ^{2} )} n ^{9 / 5} \log ^{O ( 1 )} ( 2 n / \epsilon )\) CUT queries using an \(O ( k ^{2} \log ( k + 2 ) )\) exact real submodular minimizer (Ene and Nguyen, \texttt{arXiv:2610.25403v2}~\cite{ene-nguyen}, §9, Oct/Nov 2026 preprint), or in \(2 ^{O ( 1 / \epsilon ^{2} )} n ^{21 / 11} \log ^{O ( 1 )} ( 2 n / \epsilon )\) CUT queries using the peer-reviewed strongly polynomial real submodular minimizer of Iwata and Orlin (2009)~\cite{iwata-orlin}. A separate expansion-contraction step gives an \(O ( \log ( 2 n ) )\)-approximation in \(n \log ^{O ( 1 )} ( 2 n )\) CUT queries at unrestricted rank.
+\end{enumerate}
+\end{abstract}
+
+\textbf{Audit status:} Independently audited by Claude Opus 5.5 in two separate audits, {54-audit-exact-polyrank.md} (\texttt{VERDICT:\ PROOF\ HOLDS}, independent rating 7.5/10) and {55-audit-approx-anyrank.md} (\texttt{VERDICT:\ PROOF\ HOLDS}, independent rating 7.5/10), with primary-source prior art verified in {57-priorart-report53.md}. This finalized manuscript folds in all six cosmetic fixes and two clarifications from Audit 54 (C1-C6), all three editorial fixes from Audit 55b (E1-E3, including the peer-reviewed \(n ^{21 / 11}\) fallback), and drops the unaudited auxiliary sections of report 53 so that every theorem below is audited.
+
+{\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.29}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.15}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.33}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.23}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Task
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Rank
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+CUT queries
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+SFM primitive
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Exact global minimum shore and value & \(\le r\) & \(O ( n ( r ^{36} \log ( 2 r ) L ^{12} + r ^{32} L ^{13} ) )\) & Iwata-Orlin (real, peer-reviewed) \\
+\(( 1 + \epsilon )\)-approximate shore and exact value & Unrestricted & \(2 ^{O ( 1 / \epsilon ^{2} )} n ^{9 / 5} \log ^{O ( 1 )} ( 2 n / \epsilon )\) & Ene-Nguyen §9 (real preprint) \\
+\(( 1 + \epsilon )\)-approximate shore and exact value & Unrestricted & \(2 ^{O ( 1 / \epsilon ^{2} )} n ^{21 / 11} \log ^{O ( 1 )} ( 2 n / \epsilon )\) & Iwata-Orlin (real, peer-reviewed) \\
+\(O ( \log ( 2 n ) )\)-approximate shore and exact value & Unrestricted & \(n \log ^{O ( 1 )} ( 2 n )\) & None \\
+\end{longtable}
+}
+
+\section*{Notation and audited prerequisites}\label{notation-and-audited-prerequisites}
+\addcontentsline{toc}{section}{Notation and audited prerequisites}
+
+A CUT query on \(S \subseteq V\) returns \(f ( S )\), the total weight of hyperedges meeting both \(S\) and \(V \setminus S\). Edges of size at most 1 contribute zero. Write \(\lambda\) for the nontrivial global minimum cut value, \(\operatorname{deg} _{v} = f ( \{ v \} )\) for vertex degrees, and \(L = \left\lceil \log _{2} ( 2 n ) \right\rceil\). This paper builds on audited primitives from report 20~\cite{report20} (audited in {audit 33}, with the cut-conditioned two-sided sampler also re-derived and tested in {audit 54}) and report 50~\cite{report50} (Sections 1-5, 7, 8, audited in {audit 52}):
+
+\begin{itemize}
+\tightlist
+\item
+  Report 20 §§2-3, 6: zero-cut detection, dyadic scale bracket \(U\) (\(\lambda \le U < 2 \lambda\)), normalized clique graph \(q\) (pair weight \(w _{e} / ( \vert e \vert - 1 )\) per edge \(e\), satisfying \(f \le q \le ( r / 2 ) f \le r f\), exact edge sampling in \(O ( \log ( 2 n ) )\) CUT queries), graph cut counting, contraction preservation, and the cut-conditioned exterior endpoint sampler.
+\item
+  Report 20 §5: partial minimization \(g ( X ) = \min _{Z \subseteq P} f ( X \cup Z )\) via strongly polynomial real submodular minimization.
+\item
+  Report 50 §§1, 4, 5, 7, 8: the symmetric two-anchor trace identity, and the narrower-band poset width bound \(w \le \max ( 2 ,\allowbreak r - 2 )\) and block exclusion (excluding three mutually incomparable chains of length \(l = O ( r )\) inside any subfamily of near-minimum shores in the narrower band \(\delta ^{\prime} ( r ) = \Omega ( r ^{- 6} )\)).
+\end{itemize}
+
+\section{Exact global minimum cut at polynomial rank}\label{exact-global-minimum-cut-at-polynomial-rank}
+
+\begin{theorem}\label{theorem:1}
+
+For \(n \ge 2\) known vertices, supplied rank bound \(2 \le r \le n\), and arbitrary nonnegative real hyperedge weights, a randomized algorithm returns a nonempty proper shore of minimum cost and its exact queried CUT value with probability at least \(2 / 3\) in \(n ( 2 r ) ^{O ( 1 )} \log ^{O ( 1 )} ( 2 n )\) CUT queries (specifically \(O ( n ( r ^{36} \log ( 2 r ) L ^{12} + r ^{32} L ^{13} ) )\), subquadratic whenever \(r \le n ^{c}\) for fixed \(c < 1 / 36\); using \(K _{0} = 8 r U\) and an \(O ( k ^{3} \log ^{2} k )\) SFM routine yields \(c < 1 / 31\)).
+
+\end{theorem}
+
+\subsection{Scale reduction and coarse graphs}\label{scale-reduction-and-coarse-graphs}
+
+Handle zero cuts and form the dyadic scale list \(U\) via report 20 §6, scaling contraction thresholds by \(r U\). On the successful scale \(\lambda \le U < 2 \lambda\), fix one global minimum shore \(S\); since \(q ( S ) \le r U\) after every \(S\)-preserving contraction, the binomial tails retain \(S\) with high constant probability and produce a quotient with total normalized clique weight \(W = O ( n r U )\). Draw \(O ( ( 1 + W / U ) \log ( 2 n ) )\) exact clique edges scaled by \(W\) to obtain a graph approximating \(q\) within a factor of 2 on all cuts simultaneously (minimum at least \(\lambda / 2\)).
+
+Contract equivalence classes of vertices whose minimum separating cut in this empirical graph exceeds \(4 r U\). Because the empirical value of \(S\) is at most \(2 r U\), \(S\) survives. Any two distinct resulting blocks are separated by a cut of empirical value at most \(4 r U\), hence true hypergraph value at most \(8 r U\) (so total hyperedge weight through any two distinct quotient vertices is at most \(8 r U\)). Recompute degrees and the normalized clique graph on this final quotient of \(N \le n\) vertices (\(W\) does not increase), and draw two independent factor-2 coarse sample graphs: \(J\) for candidate filtering, and a third independent graph \(K\) reserved for small-shore exterior contraction.
+
+\subsection{Multiplicative weights with greedy vectors}\label{multiplicative-weights-with-greedy-vectors}
+
+For any vertex permutation \(\pi\), its greedy base vector \(b\) assigns successive prefix differences of \(f\) to entering vertices, satisfying \(\vert b ( X ) \vert \le f ( X )\) for every shore \(X\), \(b ( V ) = 0\), and for fractional \(x \in [ 0 ,\allowbreak 1 ] ^{N}\) sorted decreasingly by \(\pi\):
+
+\[
+b \cdot x = \int _{0} ^{1} f ( \{ v : x _{v} \ge t \} ) \,dt .
+\]
+
+Given any finite nonempty candidate family \(F\) and adaptive losses \(l _{i} ( S ) \in [ - M ,\allowbreak M ]\), multiplicative weights with step size \(\gamma = \min ( 1 / ( 2 M ) ,\allowbreak E / ( 2 M ^{2} ) )\) run for \(T = O ( ( 1 + M / E ) ^{2} \log ( 2 \vert F \vert ) )\) rounds satisfies, for every \(S \in F\):
+
+\[
+( 1 / T ) \sum _{i} l _{i} ( S ) \ge ( 1 / T ) \sum _{i} E _{X \sim p _{i}} [ l _{i} ( X ) ] - E .
+\]
+
+\subsection{\texorpdfstring{Large pinned call (\(n \operatorname{poly} ( r ,\allowbreak \log ( 2 n ) )\) queries)}{Large pinned call (n \textbackslash operatorname\{poly\} ( r ,\textbackslash allowbreak \textbackslash log ( 2 n ) ) queries)}}\label{large-pinned-call-n-polyr-log2n-queries}
+
+Fix distinct quotient vertices \(v ,\allowbreak t\) and suppose the retained optimum \(S\) contains \(v\) and omits \(t\). Let \(F\) be the family of \(v ,\allowbreak t\)-separating oriented shores with \(J ( X ) \le 4 r U\) (so \(f ( X ) \le q ( X ) \le 8 r U\) and \(\log ( 2 \vert F \vert ) = O ( r \log ( 2 n ) )\) by report 20 §3). At each round \(i\), compute the mean indicator \(x\) (\(x _{v} = 1 ,\allowbreak x _{t} = 0\)) and query all \(N\) prefix values for decreasing \(x\) to form the greedy vector \(b _{i}\). Deterministically, \(b _{i} \cdot x \ge \lambda\) and \(\vert b _{i} ( X ) \vert \le 8 r U\) on \(F\). Setting accuracy \(E = \varepsilon _{\mathrm{L}} U\) (with \(\varepsilon _{\mathrm{L}}\) chosen below) gives a mean vector \(b\) satisfying \(0 \le f ( S ) - b ( S ) \le \varepsilon _{\mathrm{L}} U\).
+
+For each computed order \(i\), define a directed capacity graph measuring the deficit \(f ( X ) - b _{i} ( X )\): moving vertex \(u\) to the front raises its coordinate to \(\operatorname{deg} _{u}\) and lowers earlier vertices (add arcs \(u \to y\) of capacity equal to \(y\)'s loss); moving \(u\) to the back lowers its coordinate to \(- \operatorname{deg} _{u}\) and raises later vertices (add arcs \(y \to u\) of capacity equal to \(y\)'s gain). Total arc capacity is \(2 \sum _{u} \operatorname{deg} _{u} = 4 W\), and on every shore \(X\), the outgoing arc capacity \(D _{i} ( X )\) obeys:
+
+\[
+f ( X ) - b _{i} ( X ) \le D _{i} ( X ) \le 2 r ( f ( X ) - b _{i} ( X ) )
+\]
+
+(in fact \(\le r ( f ( X ) - b _{i} ( X ) )\)). An exact arc sample from the mean directed graph costs \(O ( \log ( 2 n ) )\) CUT queries via binary search on prefix/suffix marginals. Let \(\eta _{0} = \delta ^{\prime} ( r ) / 100 = \Omega ( r ^{- 6} )\). Draw \(m = \left\lceil C ( 1 + 4 W / U ) \eta _{0} ^{- 1} r \log ( 2 n ) \right\rceil\) independent arcs and discard any \(X \in F\) violating a sampled arc. Taking \(\varepsilon _{\mathrm{L}} = c _{0} \eta _{0} / ( r ^{2} \log ( 2 n ) )\) ensures with high constant probability that every survivor satisfies \(f ( X ) - b ( X ) < \eta _{0} U\) while \(S\) survives. Letting \(p\) be the minimum \(b ( X )\) among survivors, keeping survivors with \(b ( X ) \le p + \eta _{0} U\) yields a subfamily containing \(S\) with \(f \le \lambda + 2 \eta _{0} U\), which lies inside report 50 §8's narrower band.
+
+\subsection{Polynomial-rank poset ideal search}\label{polynomial-rank-poset-ideal-search}
+
+Read the membership poset of the kept subfamily offline (\(m _{\mathrm{pos}}\) variable membership classes, fixed intersection \(I _{0}\), and fixed outside complement). Note that report 50's width bound \(w \le \max ( 2 ,\allowbreak r - 2 )\) and block exclusion (no three mutually incomparable chains of length \(l = O ( r )\)) apply to any subfamily of near-minimum shores, not only subfamilies closed under union and intersection, with witnesses taken inside the kept family. For \(r \le 4\), the width bound \(w = 2\) already excludes three mutually incomparable elements.
+
+\begin{namedlemma}[{two-generator cover}]
+
+In any finite poset of width \(w\) containing no three mutually incomparable \(l\)-element chains, every ideal \(I\) contains a union \(D\) of at most two principal ideals with \(\vert I \setminus D \vert \le K \coloneqq w ^{2} l\).
+
+\end{namedlemma}
+
+\begin{proof}
+
+Take the minimal generating set of maximal elements of \(I\) (at most \(w\) elements). The private parts of distinct generators (a generator's principal ideal minus the union of the other generators' principal ideals) are mutually incomparable. By the chain partition, any private part larger than \(w ( l - 1 )\) contains an \(l\)-element chain. While at least three generators remain, some generator has private part at most \(w ( l - 1 )\); delete it and repeat (at most \(w - 2\) deletions, losing at most \(w ^{2} l\) elements).
+
+\end{proof}
+
+\begin{searchtheorem}
+
+Given the poset, a \(w\)-chain partition, and the \(l\)-chain exclusion, minimizing any submodular oracle on its ideals takes \(O ( \operatorname{poly} ( w ,\allowbreak l ) ( m _{\mathrm{pos}} + 1 ) \log ^{2} ( 2 m _{\mathrm{pos}} + 2 ) )\) value queries.
+
+\end{searchtheorem}
+
+\begin{proof}
+
+Guess the two generator chains (\(O ( ( w + 1 ) ^{2} )\) pairs; position 0 represents empty). For positions \(( x ,\allowbreak y )\) along those chains, let \(D ( x ,\allowbreak y )\) be their generated ideal (chain lengths \(\max ( a _{h} ( x ) ,\allowbreak b _{h} ( y ) )\)) and \(U ( x ,\allowbreak y )\) extend each chain by at most \(K\) elements beyond \(D ( x ,\allowbreak y )\). Define \(H ( x ,\allowbreak y )\) as the minimum over ideals \(X\) with \(D ( x ,\allowbreak y ) \subseteq X \subseteq U ( x ,\allowbreak y )\). Each \(H ( x ,\allowbreak y )\) evaluation minimizes a submodular function on at most \(w K\) free classes with precedence enforced by directed-cut penalties exceeding the subadditive upper bound (sum of singleton class costs plus \(f ( I _{0} )\)). Pad \(( x ,\allowbreak y )\) to a power of two at most \(2 ( m _{\mathrm{pos}} + 1 )\) and quadtree-subdivide squares whenever any chain's winner of \(\max ( a _{h} ( x ) ,\allowbreak b _{h} ( y ) )\) changes across the square. Each of the \(w\) monotone winner staircases meets \(O ( 1 + ( m _{\mathrm{pos}} + 1 ) / b )\) squares of side \(b\), so final constant-winner squares have total side length \(O ( ( w + 1 ) ( m _{\mathrm{pos}} + 1 ) \log ( 2 m _{\mathrm{pos}} + 2 ) )\). On every constant-winner rectangle, both \(D\) and \(U\) preserve coordinatewise meets and joins, making \(H\) a Monge array searchable by monotone row bisection in \(O ( ( rows + cols ) \log ( 2 m _{\mathrm{pos}} + 2 ) )\) evaluations.
+
+\end{proof}
+
+\subsection{\texorpdfstring{Small pinned call (\(h \operatorname{poly} ( r ,\allowbreak \log ( 2 n ) )\) queries) and combining scales}{Small pinned call (h \textbackslash operatorname\{poly\} ( r ,\textbackslash allowbreak \textbackslash log ( 2 n ) ) queries) and combining scales}}\label{small-pinned-call-h-polyr-log2n-queries-and-combining-scales}
+
+Suppose \(S\) contains \(v\), omits \(t\), and has size at most \(h\). On the final clique graph \(q\), every pair has a separating cut of \(q\)-value at most \(K _{0} = 8 r ^{2} U\) (and in fact \(K _{0} = 8 r U\) since the empirical separator of \(q\)-cost \(\le 8 r U\) survives recomputation), so recursive splitting bounds internal \(q\)-weight of any nonempty set \(Z\) by \(( \vert Z \vert - 1 ) K _{0}\) and \(\sum _{y \in Z} \operatorname{deg} _{y} \le 2 \vert Z \vert K _{0} + q ( Z )\).
+
+Restrict \(F\) to shores of size at most \(h\), and set accuracy \(\varepsilon _{\mathrm{S}} = c _{1} / ( r \log ( 2 n ) )\). In each multiplicative-weights round with mean \(x\) (\(\sum x _{u} \le h\)), choose offline a threshold \(a \in [ \varepsilon _{\mathrm{S}} ,\allowbreak 2 \varepsilon _{\mathrm{S}} ]\) such that \(A = \{ u : x _{u} \ge a \}\) satisfies \(J ( A ) \le 4 r U / \varepsilon _{\mathrm{S}}\) (hence \(\vert A \vert \le h / \varepsilon _{\mathrm{S}}\) and \(f ( A ) \le 8 r U / \varepsilon _{\mathrm{S}}\)). Query prefix values on \(A\) ordered by decreasing \(x\), and draw one exterior endpoint from report 20~\cite{report20} §6's cut-conditioned sampler at \(A\) with coordinate \(- f ( A )\) (zero on other exterior vertices) to form an unbiased stochastic greedy vector \(l _{i}\) with \(l _{i} \cdot x \ge ( 1 - 2 \varepsilon _{\mathrm{S}} ) \lambda\) and \(\vert l _{i} ( X ) \vert \le M = O ( r U / \varepsilon _{\mathrm{S}} )\). Running \(T = O ( ( M / ( \varepsilon _{\mathrm{S}} U ) ) ^{2} ( r \log ( 2 n ) + \log ( 2 / \delta ) ) )\) rounds and applying Azuma's inequality shows that some stored set \(A\) misses \(S\)-crossing edges of total weight at most \(4 \varepsilon _{\mathrm{S}} U\).
+
+For every stored \(A\), build a buffer \(B \supseteq A\) using only the three-query disjoint interaction \(I ( A ,\allowbreak Y ) = f ( A ) + f ( Y ) - f ( A \cup Y )\) (\(c ( A ,\allowbreak Y ) \le I ( A ,\allowbreak Y ) \le 2 c ( A ,\allowbreak Y )\)). With \(\theta = \varepsilon _{\mathrm{S}} / ( 40 h r ^{2} )\), bisect the exterior, pruning bins with \(I ( A ,\allowbreak Y ) < \theta U / 4\), and include surviving singletons \(y\) with \(I ( A ,\allowbreak \{ y \} ) \ge \theta \operatorname{deg} _{y} / 2\). This uses \(h \operatorname{poly} ( r ,\allowbreak \log ( 2 n ) )\) queries, excludes only vertices with \(c ( A ,\allowbreak \{ y \} ) \le \theta \operatorname{deg} _{y}\), and keeps \(\sum _{y \in B} \operatorname{deg} _{y} \le h \operatorname{poly} ( r ,\allowbreak \log ( 2 n ) ) U\).
+
+The algorithm tries every stored \(( A ,\allowbreak B )\) without consulting \(K\) or feeding \(K\)-based search outcomes back into earlier choices. Hence the analysis may hold fixed one successful \(( trial ,\allowbreak A ,\allowbreak B )\) independently of \(K\). Outside \(B\), the true \(q\)-mass separated by \(S\) is at most \(( 4 r + 1 ) \varepsilon _{\mathrm{S}} U\), so with high constant probability every component of \(K \setminus B\) lies on one side of \(S\). Contracting each component of \(K \setminus B\) leaves at most \(h \operatorname{poly} ( r ,\allowbreak \log ( 2 n ) )\) vertices (each component has \(K\)-boundary at least \(\lambda / 2\) into \(B\)); running the large pinned call on this quotient recovers \(S\).
+
+Trying dyadic \(h = 1 ,\allowbreak 2 ,\allowbreak 4 ,\allowbreak \ldots\) with \(\left\lceil C N / h \right\rceil\) uniform ordered pin pairs per scale finds a suitable trial with high probability. Counting exponents gives \(O ( n ( r ^{36} \log ( 2 r ) L ^{12} + r ^{32} L ^{13} ) )\) queries as written (with \(w K = O ( r ^{4} )\) and Iwata-Orlin's \(O ( k ^{5} \log k )\) real SFM), or \(O ( n r ^{31} polylog ( 2 n ) )\) using \(K _{0} = 8 r U\) and an \(O ( k ^{3} \log ^{2} k )\) SFM routine. All deterministic caps are enforced on failed scale guesses, and only exact evaluated lifts are returned.
+
+\emph{Extension when large edges stay unsplit in the narrow band.} The same polynomial-rank bound holds even if internal edges have size up to \(n - 1\), provided every \(S\)-crossing edge has size at most \(r\) and every original edge meets at most \(r\) equivalence classes of the \(( 1 + \delta ^{\prime} ( r ) ) \lambda\) cut band: replace the deterministic bin buffer by \(O ( ( 1 + r f ( A ) / ( \theta U ) ) \log ( 2 n ) )\) draws from the cut-conditioned sampler at \(A\), and use \(K _{0} = 8 r U\).
+
+\section{\texorpdfstring{Unrestricted-rank \(( 1 + \epsilon )\)-approximation}{Unrestricted-rank ( 1 + \textbackslash epsilon )-approximation}}\label{unrestricted-rank-1-epsilon-approximation}
+
+\begin{theorem}\label{theorem:2}
+
+For every \(n \ge 2\), every nonnegative real weighted hypergraph of unrestricted rank (edges up to size \(n\)), and every \(0 < \epsilon \le 1\), a randomized algorithm returns a nonempty proper shore \(S ^{\prime}\) of cost \(f ( S ^{\prime} ) \le ( 1 + \epsilon ) \lambda\) together with its exact queried CUT value \(f ( S ^{\prime} )\), with probability at least \(2 / 3\) and unrestricted offline computation, using:
+
+\begin{itemize}
+\tightlist
+\item
+  \(2 ^{O ( 1 / \epsilon ^{2} )} n ^{9 / 5} \log ^{O ( 1 )} ( 2 n / \epsilon )\) CUT queries when calling an exact real submodular minimizer using \(O ( k ^{2} \log ( k + 2 ) )\) value queries in dimension \(k\) (Ene and Nguyen, \texttt{arXiv:2610.25403v2}~\cite{ene-nguyen}, Theorem 1 and §9, Oct/Nov 2026 preprint; note Jiang, JACM 2023, \texttt{arXiv:2007.01445v5}~\cite{jiang}, §6 states integer values); or
+\item
+  \(2 ^{O ( 1 / \epsilon ^{2} )} n ^{21 / 11} \log ^{O ( 1 )} ( 2 n / \epsilon )\) CUT queries when calling the peer-reviewed strongly polynomial real submodular minimizer of Iwata and Orlin (2009)~\cite{iwata-orlin} (\(O ( k ^{5} \log k )\) evaluations).
+\end{itemize}
+
+In general, any exact real SFM primitive costing \(O ( k ^{a} \log ^{O ( 1 )} ( k + 2 ) )\) evaluations yields exponent \(2 - 1 / ( 2 a + 1 )\).
+
+\emph{No conflict with the \(\Omega ( n ^{2} )\) sketching barrier.} Report 20 §8 proves that sketching all cuts of cost at most \(2 \lambda\) simultaneously requires \(\Omega ( n ^{2} )\) CUT queries at unrestricted rank. Theorem 2 does not contradict that lower bound: the multiplicative-weights learner finds a single good shore by bounding regret against one fixed comparator \(S ^{*}\), and never estimates all cheap cuts simultaneously.
+
+\end{theorem}
+
+\subsection{\texorpdfstring{Small-shore \(( 1 + \epsilon )\)-approximation via two-order flow}{Small-shore ( 1 + \textbackslash epsilon )-approximation via two-order flow}}\label{small-shore-1-epsilon-approximation-via-two-order-flow}
+
+Let \(f\) be any nonnegative real symmetric submodular function with \(f ( \varnothing ) = 0\), \(v \in S\), \(t \notin S\), and \(g ( X ) = \min _{Z \subseteq P} f ( X \cup Z )\) for \(P\) disjoint from \(\{ v ,\allowbreak t \}\). Set \(\mu = g ( \{ v \} )\). Ordering \(V \setminus ( P \cup \{ v \} )\) as \(u _{1} ,\allowbreak \ldots ,\allowbreak u _{m}\), let \(D _{i} = g ( \{ v ,\allowbreak u _{1} ,\allowbreak \ldots ,\allowbreak u _{i} \} ) - g ( \{ u _{1} ,\allowbreak \ldots ,\allowbreak u _{i} \} )\) (decreasing from \(\mu\) to \(- \mu\)). Sampling \(u _{i}\) with probability \(( D _{i - 1} - D _{i} ) / ( 2 \mu )\) takes \(O ( \log ( 2 n ) )\) \(g\)-queries via binary search. Half the greedy vector for \(( v ,\allowbreak u _{1} ,\allowbreak \ldots ,\allowbreak u _{m} )\) minus half the greedy vector for \(( u _{1} ,\allowbreak \ldots ,\allowbreak u _{m} ,\allowbreak v )\) is dominated by \(g\) on every set and assigns \(\mu\) to \(v\) and \(- \mu * \operatorname{Pr} [ \text{ draw } u _{i} ]\) to \(u _{i}\), proving \(\operatorname{Pr} [ \text{ draw in } S \setminus ( P \cup \{ v \} ) ] \ge 1 - \lambda / \mu\).
+
+For any shore size bound \(s \le n / 2\), trying dyadic \(h \le s\) with \(\left\lceil 24 n / h \right\rceil\) random pin pairs \(( v ,\allowbreak t )\) and running \(\left\lceil 16 h / \epsilon \right\rceil\) draws (adding each non-\(t\) draw to \(P\), keeping the cheapest minimizing lift of \(\{ v \}\)) finds a \(( 1 + \epsilon )\)-approximate shore with probability at least \(2 / 3\) in \(O ( n ( 1 + 1 / \epsilon ) Q ( \left\lceil 16 s / \epsilon \right\rceil ) \log ( 2 n ) \log ( 2 s ) )\) CUT queries, where \(Q ( k )\) is the real SFM query cost in dimension \(k\).
+
+\subsection{Expansion contractions and nested trace-graph partitions}\label{expansion-contractions-and-nested-trace-graph-partitions}
+
+On the good scale \(\lambda \le U < 2 \lambda\), start with report 20 §6's very-heavy contractions at scale \(n U\) (preserving \(S\), giving \(\log ( 2 + W / U ) = O ( \log ^{2} ( 2 n ) )\)). While \(W > C n U L\), draw \(m = \left\lceil C ^{\prime} n L ^{2} \right\rceil\) clique edges and recursively split any vertex subset having a bipartition with at most \(t = C ^{\prime\prime} ( m U / W + L )\) times the smaller side's size crossing edges. Because every vertex has true clique degree across \(S\) at most \(\lambda\), \(S\) stays unsplit inside final parts, interpart weight is at most \(W / 2\), and contracting final parts halves \(W\). We reach \(W \le C n U L\) (and total nonloop hyperedge weight \(\le W\)) in \(n \log ^{O ( 1 )} ( 2 n )\) queries.
+
+\emph{(Side result: \(O ( \log ( 2 n ) )\)-approximation in \(n \log ^{O ( 1 )} ( 2 n )\) queries.)} Replacing \(n\) by the current quotient size \(N\) in the while test and sample size reaches \(W \le C N U L\), at which point some quotient singleton has CUT cost at most \(2 W / N = O ( \lambda \log ( 2 n ) )\).
+
+For a resolution parameter \(R \ge 1\) (\(\tau = U / R\)), form \(O ( R \log ( 2 n ) )\) masks independently assigning each vertex to anchor set \(A\) with probability \(1 / ( 4 R )\), disjoint anchor set \(B\) with probability \(1 / ( 4 R )\), or free set \(U _{\mathrm{free}}\). Let \(G\) be the average normalized clique graph of the symmetric two-anchor traces (report 50 §7). Every edge of size \(\le R\) survives in a constant fraction of masks, and \(E [ G ( S ) ] \le C _{0} R \lambda\). Draw \(m _{G} = \left\lceil C _{1} ( 1 + W _{G} / \tau ) \log ( 2 n ) \right\rceil\) scaled \(G\)-edges to form \(J\), and recursively split parts by \(J\)-cuts below \(\tau\). Then:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  All hyperedges spanning the final partition \(Q\) have combined true weight \(M _{cross} = O ( n U L / R )\) (counting edges of size \(\le R\) via \(G\) and edges of size \(> R\) via total weight \(\le 2 W / R\)).
+\item
+  Recording the oriented \(J\)-cut on each split part of \(Q\) yields a list of internal patterns of cost \(\le C _{2} R U\) containing \(S\)'s pattern, with \(\log ( 2 \vert patterns \vert ) = O ( R ^{2} L )\).
+\end{enumerate}
+
+To reach exponent \(9 / 5\) (or \(2 - 1 / ( 2 a + 1 )\)), run this partition independently at \(m _{\mathrm{lev}} = \left\lceil \log _{2} ( \log _{2} ( 2 n ) ) \right\rceil\) scales \(R _{0} = 1\), \(R _{i} = \left\lceil n ^{( 1 - 2 ^{- i} ) / ( 2 a + 1 )} \right\rceil\) (\(R _{i} = \left\lceil n ^{( 1 - 2 ^{- i} ) / 5} \right\rceil\) for \(a = 2\)), giving partitions \(Q _{1} ,\allowbreak \ldots ,\allowbreak Q _{m _{\mathrm{lev}}}\) with \(R _{i} ^{2} / R _{i - 1} = O ( n ^{1 / ( 2 a + 1 )} )\). Let \(P _{i}\) be the join of \(Q _{1} ,\allowbreak \ldots ,\allowbreak Q _{i}\) (\(P _{0}\) = singletons). Any zero-sum linear form supported inside one \(P _{i}\) part is uniquely determined by the internal patterns of \(Q _{1} ,\allowbreak \ldots ,\allowbreak Q _{i}\).
+
+\subsection{\texorpdfstring{Signed ordered-bin estimator with \(2 ^{O ( 1 / \epsilon ^{2} )}\) dependence}{Signed ordered-bin estimator with 2 \^{}\{O ( 1 / \textbackslash epsilon \^{}\{2\} )\} dependence}}\label{signed-ordered-bin-estimator-with-2o1epsilon2-dependence}
+
+For an even number \(j \ge 2\) of ordered disjoint lists \(D _{1} ,\allowbreak \ldots ,\allowbreak D _{j}\) and disjoint background \(X\), the alternating \(j\)-fold CUT difference on \(X\) union prefixes costs \(2 ^{j}\) queries and equals, on each unit edge \(e\), the sum of two nonnegative indicators: (1) \(e\) misses \(X\), hits every \(D _{i}\), and its first member per list lies in the designated interval; (2) \(e \subseteq X \cup \bigcup D _{i}\), hits every \(D _{i}\), and its last member per list lies in the designated interval. Bisection samples a \(j\)-tuple with exact normalized mass in \(O ( j 2 ^{j} \log ( 2 n ) )\) CUT queries.
+
+Set \(p = \epsilon / 10000\) and \(k = \left\lceil 1000 / ( p \epsilon ) \right\rceil = O ( 1 / \epsilon ^{2} )\). Independently assign each vertex to \(A\) (prob \(p\)), \(B\) (prob \(p\)), or \(U _{\mathrm{free}}\), and independently assign all vertices to \(k\) uniformly randomly ordered colors (inherited on \(U _{\mathrm{free}}\)). Using the exact nonnegative trace cut function \(g = 2 ( h _{A \cup B ,\allowbreak \varnothing} - h _{A ,\allowbreak B} )\) (which isolates free traces of edges hitting both \(A\) and \(B\)), combine:
+
+\begin{itemize}
+\tightlist
+\item
+  the two-list high term on \(( U _{\mathrm{free}} ,\allowbreak A )\) (giving the greedy vector of \(e \cap U _{\mathrm{free}}\) on edges hitting both \(A\) and \(B\), and zero otherwise), plus
+\item
+  the even-subset parity-tuple estimator on the full cut \(f\) minus the same estimator on \(g\) over \(U _{\mathrm{free}}\).
+\end{itemize}
+
+For every edge \(e\), each per-edge mean vector is a nonnegative combination of greedy edge vectors (hence has nonnegative dot product with \(x\), though individual sampled tuples can have negative dot product), and coupling original versus free color representatives bounds replacement probability by \(4 t = 8 p\), while color collisions on missed-anchor edges contribute at most \(4 / ( p k )\). Thus for every fixed shore \(S ^{*}\):
+
+\[
+\begin{aligned}
+&E [ l ( S ^{*} ) ] \le ( 1 + \epsilon / 100 ) f ( S ^{*} ) ,\allowbreak \\
+&E [ l \cdot x ] \ge ( 1 - \epsilon / 100 ) \int _{0} ^{1} f ( \{ v : x _{v} \ge t \} ) \,dt ,\allowbreak
+\end{aligned}
+\]
+
+with \(C _{\epsilon} = 2 ^{O ( k )} = 2 ^{O ( 1 / \epsilon ^{2} )}\).
+
+To estimate terms whose tuple first sits inside a single \(P _{i}\) part (spanning \(P _{i - 1}\)), independently color whole \(P _{i - 1}\) parts red or blue (prob \(1 / 2\)), dominate every two-color tuple mass by the sum of two restricted ordered-bin proposals (backgrounds \(X\) and \(X \cup E\), total mass \(\le 2 M _{cross} ( P _{i - 1} )\)), accept with exact mass ratio, reweight by \(( 1 - 2 ^{1 - s} ) ^{- 1}\) for \(s \ge 2\) spanned parts, and retain only tuples contained in one \(P _{i}\) part. Choosing depth \(i \in \{ 1 ,\allowbreak \ldots ,\allowbreak m _{\mathrm{lev}} + 1 \}\) uniformly per round yields bounded realized losses \(H _{i} = O ( ( m _{\mathrm{lev}} + 1 ) C _{\epsilon} n U L / R _{i - 1} )\) and comparator-only second-moment control \(\sum _{i} \operatorname{Pr} [ \text{ type } i ] E [ \vert l ( S ^{*} ) \vert \vert \text{ type } i ] \le C _{\epsilon} \lambda\).
+
+\subsection{Multilevel multiplicative weights and exponent balance}\label{multilevel-multiplicative-weights-and-exponent-balance}
+
+Organize candidate shores of size \(\le h\) respecting pins \(( v ,\allowbreak t )\) as a tree of depth \(m _{\mathrm{lev}} + 1\) (depth \(i \le m _{\mathrm{lev}}\) chooses the internal pattern of \(Q _{i}\); depth \(m _{\mathrm{lev}} + 1\) chooses unsplit \(P _{m _{\mathrm{lev}}}\) parts). Maintain conditional weights at each node with nondecreasing learning rates \(\gamma _{i}\) proportional to \(\epsilon / ( C _{\epsilon} H _{i} )\) (\(\gamma _{i} H _{i} \le 1 / 2\)). On a depth-\(j\) round, update depth-\(j\) conditional weights by \(1 - \gamma _{j} l\), and propagate each child normalizer \(Z\) up to ancestor \(i < j\) as \(Z ^{\gamma _{i} / \gamma _{i + 1}}\). Because \(( 1 - z ) ^{\alpha} \le 1 - \alpha z\) for \(0 < \alpha \le 1\), the root normalizer is at most \(1 - \gamma _{1} E [ l ]\), while telescoping along the comparator \(S ^{*}\)'s path bounds cumulative mean loss by:
+
+\[
+\sum l ( S ^{*} ) + \sum _{i} \gamma _{i} \sum _{\text{ type } i} l ( S ^{*} ) ^{2} + \sum _{i} \log ( B _{i} ) / \gamma _{i} ,\allowbreak
+\]
+
+where \(\log ( B _{i} ) = O ( m _{\mathrm{lev}} R _{i} ^{2} L )\) for \(i \le m _{\mathrm{lev}}\) and \(O ( h L )\) at depth \(m _{\mathrm{lev}} + 1\). Each suitable trial costs \(2 ^{O ( 1 / \epsilon ^{2} )} ( \sum _{i = 1} ^{m _{\mathrm{lev}}} ( n / R _{i - 1} ) R _{i} ^{2} + ( n / R _{m _{\mathrm{lev}}} ) h ) \log ^{O ( 1 )} ( 2 n / \epsilon )\) queries, and querying one uniform threshold of \(x\) per round yields a \(( 1 + \epsilon )\)-approximate shore by Markov on the excess above \(\lambda\).
+
+Run the small-shore solver up to \(s=2\lceil n^{2/(2a+1)}\rceil\) with cost
+\[
+O\bigl(n s^a\operatorname{poly}(1/\epsilon,\log(2n))\bigr)
+= O\bigl(n^{2-1/(2a+1)}\operatorname{poly}(1/\epsilon,\log(2n))\bigr),
+\]
+and run \(O(n/h)\) pin trials for dyadic \(h\ge s\) with cost
+\[
+(n/h)\bigl(n^{1+1/(2a+1)} + nh/R_{m_{\mathrm{lev}}}\bigr)
+= O\bigl(n^{2-1/(2a+1)}\bigr)
+\]
+up to \(2^{O(1/\epsilon^2)}\log^{O(1)}(2n/\epsilon)\). Setting \(a = 2\) (Ene-Nguyen §9) gives \(n ^{9 / 5}\); setting \(a = 5\) (Iwata-Orlin) gives \(n ^{21 / 11}\).
+
+\section*{Verification and prior art}
+\begin{raggedright}\label{verification-and-prior-art}
+\addcontentsline{toc}{section}{Verification and prior art}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Independent exact audit checks:}
+
+  \begin{itemize}
+  \tightlist
+  \item
+    {Audit 54} (\texttt{scratch/54/}): 7 exact rational programs checking cut-conditioned sampling, directed-arc bounds, internal-degree bounds, buffer/contraction retention, and 1,643 poset searches against brute force, across weight ratios up to \(10 ^{61}\), zero cuts, and tied minima.
+  \item
+    {Audit 55b} (\texttt{scratch/55/}): 9 independent test programs (exact fractions plus 60-digit decimals for multiplicative weights) covering edges up to size \(n\), zero minima, and weight ratios \(10 ^{-} 40\) to \(10 ^{40}\).
+  \end{itemize}
+\item
+  \textbf{Primary-source prior art ({57-priorart-report53.md}):}
+
+  \begin{itemize}
+  \tightlist
+  \item
+    Blikstad, van den Brand, Mukhopadhyay, and Nanongkai, \href{https://arxiv.org/pdf/2102.05548}{STOC 2021, \texttt{arXiv:2102.05548}, §6 p.~21}: poses the exact hypergraph min-cut question in the CUT query model.
+  \item
+    Ene and Nguyen, \href{https://arxiv.org/pdf/2610.25403}{\texttt{arXiv:2610.25403v2}, Theorem 1 and §9} (Oct/Nov 2026 preprint): deterministic exact real SFM in \(O ( k ^{2} \log ( k + 2 ) )\) evaluations.
+  \item
+    Jiang, \href{https://arxiv.org/pdf/2007.01445}{JACM 2023, \texttt{arXiv:2007.01445v5}, Theorem 1.7(b) and §6}: peer-reviewed \(O ( k ^{2} \log k )\) SFM (stated for integer values); Iwata and Orlin (2009) provides the peer-reviewed real fallback (\(n ^{21 / 11}\)).
+  \item
+    Chekuri and Xu (SODA 2017)~\cite{chekuri-xu}: \(O ( n ^{2} \log n / \epsilon )\) CUT queries for \(( 2 + \epsilon )\)-approximation at unrestricted rank.
+  \item
+    Chakrabarty and Liao (ESA 2026,~\cite{chakrabarty-liao} \href{https://arxiv.org/abs/2607.01216}{\texttt{arXiv:2607.01216}}): subquadratic bounds for connectivity, even-rank \(k\)-connectivity, and linear hypergraphs; lists \(\widetilde{O} ( n ^{2} )\) via symmetric SFM as the general bound.
+  \item
+    Caveat: Putterman's STOC 2026 workshop talk on cut-query algorithms is a JavaScript-gated video page and was not opened.
+  \end{itemize}
+\item
+  \textbf{Open questions remaining:} Exact global min-cut in \(n ^{2 - \Omega ( 1 )}\) CUT queries at unrestricted rank, and any \(n ^{1 + \Omega ( 1 )}\) randomized adaptive lower bound.
+\end{itemize}
+\end{raggedright}
+
+\input{\jobname.bbl}
+\end{document}

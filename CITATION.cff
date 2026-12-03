@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Subquadratic hypergraph global minimum cut with CUT queries"
+authors:
+  - family-names: Blaschke
+    given-names: Chris
+    affiliation: Ax0s
+# date-released: TODO (YYYY-MM-DD)
+version: "1.0.0"
+license: CC-BY-4.0
+# doi: TODO (assigned on release)
+repository-code: "https://github.com/chrisblaschke/hypergraph-mincut-cut-queries"
+url: "https://github.com/chrisblaschke/hypergraph-mincut-cut-queries"
+keywords:
+  - hypergraphs
+  - cut queries
+  - minimum cut
+  - query complexity
+  - submodular minimization

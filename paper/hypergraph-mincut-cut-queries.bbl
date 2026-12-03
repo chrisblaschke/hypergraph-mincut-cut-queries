@@ -1,0 +1,26 @@
+\begin{thebibliography}{99}
+\bibitem{blikstad}
+Blikstad, van den Brand, Mukhopadhyay, and Nanongkai. \emph{STOC} (2021). \url{https://arxiv.org/abs/2102.05548}.
+
+\bibitem{ene-nguyen}
+Ene and Nguyen. Preprint, October/November 2026. \href{https://arxiv.org/abs/2610.25403v2}{arXiv:2610.25403v2}.
+
+\bibitem{iwata-orlin}
+S. Iwata and J. B. Orlin. A simple combinatorial algorithm for submodular function minimization. \emph{SODA} (2009).
+
+\bibitem{jiang}
+Jiang. \emph{J. ACM} (2023). \url{https://arxiv.org/abs/2007.01445v5}.
+
+\bibitem{chekuri-xu}
+C. Chekuri and C. Xu. Computing minimum cuts in hypergraphs. \emph{SODA} (2017). \url{https://chekuri.cs.illinois.edu/papers/hypergraph_mincut.pdf}.
+
+\bibitem{chakrabarty-liao}
+D. Chakrabarty and H. Liao. Query complexity of hypergraph connectivity and learnability using CUT oracles. \emph{ESA} (2026). \url{https://arxiv.org/abs/2607.01216}.
+
+\bibitem{report20}
+Report 20, \texttt{20-mincut-upper.md}. Internal manuscript referenced for audited prerequisites.
+
+\bibitem{report50}
+Report 50, \texttt{50-mincut-higher-rank.md}. Internal manuscript referenced for audited prerequisites.
+
+\end{thebibliography}
