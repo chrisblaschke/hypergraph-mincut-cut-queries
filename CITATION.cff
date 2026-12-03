@@ -8,7 +8,7 @@ authors:
 date-released: "2026-12-03"
 version: "1.0.0"
 license: CC-BY-4.0
-# doi: TODO (assigned on release)
+doi: "10.5281/zenodo.24771022"
 repository-code: "https://github.com/chrisblaschke/hypergraph-mincut-cut-queries"
 url: "https://github.com/chrisblaschke/hypergraph-mincut-cut-queries"
 keywords:
